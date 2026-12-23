@@ -1,0 +1,38 @@
+{
+  "name": "@kaipanjian/pine-script-js",
+  "version": "0.1.0",
+  "description": "Zero-dependency pure JavaScript TradingView Pine Script v6 strategy compiler & causal backtest engine for Browser and Node.js.",
+  "type": "module",
+  "main": "./src/index.mjs",
+  "exports": {
+    ".": "./src/index.mjs"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "files": [
+    "src/",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "pine-script",
+    "tradingview",
+    "backtest",
+    "quant",
+    "trading",
+    "strategy",
+    "technical-analysis",
+    "javascript",
+    "a-share"
+  ],
+  "homepage": "https://kaipanjian.cn",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kaipanjian/pine-script-js.git"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  }
+}

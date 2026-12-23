@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pine-script-js · 浏览器端 Pine Script v6 策略回测演练场 | 开盘见 KaiPanJian</title>
+  <style>
+    :root {
+      --bg: #0a0e17;
+      --panel: #111827;
+      --panel-2: #0f1523;
+      --border: #1f2937;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --up: #ef4444;
+      --down: #10b981;
+      --gold: #f59e0b;
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(17, 24, 39, 0.85);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-badge {
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      letter-spacing: 0.4px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+    }
+    .brand span {
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    a.btn-link, button {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+    a.btn-link:hover, button:hover {
+      border-color: #374151;
+      background: #1f2937;
+    }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+    .btn-kpj {
+      background: linear-gradient(135deg, #dc2626, #ea580c);
+      border-color: transparent;
+      color: #fff;
+    }
+    .btn-kpj:hover {
+      filter: brightness(1.08);
+      background: linear-gradient(135deg, #dc2626, #ea580c);
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(340px, 460px) 1fr;
+      gap: 18px;
+      padding: 18px 24px 36px;
+      max-width: 1680px;
+      margin: 0 auto;
+    }
+    @media (max-width: 1024px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #f3f4f6;
+      margin: 0;
+    }
+    .controls-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    select {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 13px;
+      outline: none;
+    }
+    textarea#editor {
+      width: 100%;
+      min-height: 460px;
+      resize: vertical;
+      background: #070b12;
+      color: #d1fae5;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.6;
+      outline: none;
+      tab-size: 4;
+    }
+    textarea#editor:focus { border-color: var(--accent); }
+    .error-box {
+      display: none;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+      font-size: 13px;
+      font-family: var(--mono);
+      white-space: pre-wrap;
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+    }
+    .kpi {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .kpi-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .kpi-value {
+      font-size: 20px;
+      font-weight: 700;
+      font-family: var(--mono);
+    }
+    .pos { color: var(--up); }
+    .neg { color: var(--down); }
+    .neutral { color: #f3f4f6; }
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      background: #070b12;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+    }
+    .legend {
+      display: flex;
+      gap: 16px;
+      font-size: 12px;
+      color: var(--muted);
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+    .table-wrap {
+      max-height: 260px;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      font-family: var(--mono);
+    }
+    th, td {
+      padding: 8px 10px;
+      text-align: right;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    th {
+      position: sticky;
+      top: 0;
+      background: #0f172a;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    th:first-child, td:first-child, th:nth-child(2), td:nth-child(2), th:last-child, td:last-child {
+      text-align: left;
+    }
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      background: #1f2937;
+      color: #f9fafb;
+      border: 1px solid #374151;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 50;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 12px 24px 28px;
+    }
+    footer a { color: #93c5fd; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="brand-badge">PINE v6</span>
+      <div>
+        <h1>pine-script-js Playground</h1>
+        <span>纯浏览器零依赖 Pine Script v6 策略编译器与因果回测引擎</span>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="copyPromptBtn" type="button">复制 AI 写策略提示词</button>
+      <a class="btn-link" href="https://github.com/kaipanjian/pine-script-js" target="_blank" rel="noopener">GitHub 源码</a>
+      <a class="btn-link btn-kpj" href="https://kaipanjian.cn" target="_blank" rel="noopener">体验开盘见全 A 股实盘回测 →</a>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section class="card">
+      <div class="card-header">
+        <h2 class="card-title">Pine Script v6 策略编辑器</h2>
+        <div class="controls-row">
+          <select id="presetSelect" aria-label="选择内置策略">
+            <option value="ma">双均线趋势追踪</option>
+            <option value="rsi">RSI 超卖反转</option>
+            <option value="bb">布林带突破回踩</option>
+          </select>
+          <select id="datasetSelect" aria-label="选择行情样本">
+            <option value="trend">趋势主升样本 (260日)</option>
+            <option value="range">箱体震荡样本 (260日)</option>
+            <option value="vshape">深跌V型反转样本 (260日)</option>
+          </select>
+        </div>
+      </div>
+
+      <textarea id="editor" spellcheck="false"></textarea>
+
+      <div id="errorBox" class="error-box"></div>
+
+      <div class="controls-row" style="justify-content: space-between; align-items: center;">
+        <span id="metaInfo" style="font-size: 12px; color: var(--muted);">就绪</span>
+        <button id="runBtn" class="btn-primary" type="button">▶ 运行回测 (Ctrl+Enter)</button>
+      </div>
+    </section>
+
+    <section style="display: flex; flex-direction: column; gap: 16px;">
+      <div class="card">
+        <div class="card-header">
+          <h2 id="strategyHeading" class="card-title">回测绩效总览</h2>
+          <div class="legend">
+            <span><i class="dot" style="background: var(--up);"></i>阳线 / 买入(B)</span>
+            <span><i class="dot" style="background: var(--down);"></i>阴线 / 卖出(S)</span>
+            <span><i class="dot" style="background: var(--gold);"></i>策略净值</span>
+            <span><i class="dot" style="background: #64748b;"></i>买入持有基准</span>
+          </div>
+        </div>
+        <div class="kpis" id="kpiGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">日 K 线与买卖点标注</h2>
+          <span id="hoverBarInfo" style="font-size: 12px; font-family: var(--mono); color: var(--muted);">悬停图面查看单日 OHLC</span>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="klineCanvas" height="320"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">策略净值 vs 买入持有基准</h2>
+          <span id="equityRangeInfo" style="font-size: 12px; font-family: var(--mono); color: var(--muted);"></span>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="equityCanvas" height="190"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">成交明细</h2>
+          <span id="tradeCountInfo" style="font-size: 12px; color: var(--muted);"></span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>进场日期</th>
+                <th>进场价</th>
+                <th>出场日期</th>
+                <th>出场价</th>
+                <th>盈亏</th>
+                <th>收益率</th>
+                <th>平仓原因</th>
+              </tr>
+            </thead>
+            <tbody id="tradesBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Powered by <a href="https://kaipanjian.cn" target="_blank" rel="noopener">开盘见 · KaiPanJian</a> ·
+    MIT License · 演练场使用合成日线样本演示纯前端因果回测，不构成任何投资建议。
+  </footer>
+
+  <div id="toast" class="toast"></div>
+
+  <script type="module">
+    import {
+      DEFAULT_PINE_STRATEGY_SOURCE,
+      PINE_AI_PROMPT_TEMPLATE,
+      compilePineStrategy,
+      runPineStrategyBacktest,
+      buildPineTradeMarkers,
+    } from './src/index.mjs'
+
+    const PRESETS = {
+      ma: DEFAULT_PINE_STRATEGY_SOURCE,
+      rsi: [
+        '//@version=6',
+        'strategy("RSI 超卖均值回归", overlay=true, initial_capital=1000000, default_qty_type=strategy.percent_of_equity, default_qty_value=40, commission_type=strategy.commission.percent, commission_value=0.03)',
+        '',
+        'rsiLen = input.int(14, "RSI周期", minval=2)',
+        'oversold = input.float(32.0, "超卖阈值")',
+        'overbought = input.float(68.0, "超买阈值")',
+        'stopPct = input.float(8.0, "止损百分比")',
+        '',
+        'r = ta.rsi(close, rsiLen)',
+        'if ta.crossover(r, oversold) and strategy.position_size == 0',
+        '    strategy.entry("RsiLong", strategy.long)',
+        '',
+        'if strategy.position_size > 0',
+        '    strategy.exit("RsiStop", from_entry="RsiLong", stop=strategy.position_avg_price * (1 - stopPct / 100))',
+        '',
+        'if ta.crossunder(r, overbought) and strategy.position_size > 0',
+        '    strategy.close("RsiLong")',
+      ].join('\n'),
+      bb: [
+        '//@version=6',
+        'strategy("布林带中轨顺势突破", overlay=true, initial_capital=1000000, default_qty_type=strategy.percent_of_equity, default_qty_value=35, commission_type=strategy.commission.percent, commission_value=0.03)',
+        '',
+        'bbLen = input.int(20, "布林周期", minval=5)',
+        'bbMult = input.float(2.0, "标准差倍数")',
+        'mid = ta.sma(close, bbLen)',
+        'dev = ta.stdev(close, bbLen)',
+        'upper = mid + bbMult * dev',
+        'lower = mid - bbMult * dev',
+        '',
+        'if ta.crossover(close, mid) and close < upper and strategy.position_size == 0',
+        '    strategy.entry("BB_Long", strategy.long)',
+        '',
+        'if strategy.position_size > 0',
+        '    strategy.exit("BB_Exit", from_entry="BB_Long", stop=strategy.position_avg_price * 0.93, limit=strategy.position_avg_price * 1.18)',
+        '',
+        'if ta.crossunder(close, mid) and strategy.position_size > 0',
+        '    strategy.close("BB_Long")',
+      ].join('\n'),
+    }
+
+    function mulberry32(seed) {
+      let a = seed >>> 0
+      return function () {
+        a |= 0
+        a = (a + 0x6d2b79f5) | 0
+        let t = Math.imul(a ^ (a >>> 15), 1 | a)
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+      }
+    }
+
+    function generateSampleBars(regime) {
+      const seeds = { trend: 202601, range: 202602, vshape: 202603 }
+      const rand = mulberry32(seeds[regime] || 202601)
+      const bars = []
+      let price = regime === 'vshape' ? 28.0 : 18.5
+      const start = new Date('2025-01-02T00:00:00Z')
+      let count = 0
+      for (let dayOffset = 0; count < 260; dayOffset++) {
+        const d = new Date(start.getTime() + dayOffset * 86400000)
+        const dow = d.getUTCDay()
+        if (dow === 0 || dow === 6) continue
+        let drift = 0
+        let vol = 0.022
+        if (regime === 'trend') {
+          drift = count < 70 ? 0.0005 : count < 180 ? 0.0042 : -0.0012
+          drift += Math.sin(count / 11) * 0.0038
+        } else if (regime === 'range') {
+          drift = Math.sin(count / 9) * 0.0095 - (price - 19.0) * 0.012
+          vol = 0.024
+        } else {
+          drift = count < 95 ? -0.0052 : count < 125 ? 0.0004 : 0.0068
+          drift += Math.sin(count / 10) * 0.003
+          vol = 0.026
+        }
+        const noise = (rand() - 0.5) * 2 * vol
+        const open = Math.max(2.0, price * (1 + (rand() - 0.5) * 0.012))
+        const close = Math.max(2.0, open * (1 + drift + noise))
+        const high = Math.max(open, close) * (1 + rand() * 0.018)
+        const low = Math.max(1.5, Math.min(open, close) * (1 - rand() * 0.018))
+        const volume = Math.round((80000 + rand() * 240000) * (1 + Math.abs(drift + noise) * 18))
+        bars.push({
+          date: d.toISOString().slice(0, 10),
+          open: Number(open.toFixed(2)),
+          high: Number(high.toFixed(2)),
+          low: Number(low.toFixed(2)),
+          close: Number(close.toFixed(2)),
+          volume,
+        })
+        price = close
+        count++
+      }
+      return bars
+    }
+
+    const DATASETS = {
+      trend: generateSampleBars('trend'),
+      range: generateSampleBars('range'),
+      vshape: generateSampleBars('vshape'),
+    }
+
+    const editorEl = document.getElementById('editor')
+    const presetSelect = document.getElementById('presetSelect')
+    const datasetSelect = document.getElementById('datasetSelect')
+    const errorBox = document.getElementById('errorBox')
+    const metaInfo = document.getElementById('metaInfo')
+    const strategyHeading = document.getElementById('strategyHeading')
+    const kpiGrid = document.getElementById('kpiGrid')
+    const tradesBody = document.getElementById('tradesBody')
+    const tradeCountInfo = document.getElementById('tradeCountInfo')
+    const equityRangeInfo = document.getElementById('equityRangeInfo')
+    const hoverBarInfo = document.getElementById('hoverBarInfo')
+    const klineCanvas = document.getElementById('klineCanvas')
+    const equityCanvas = document.getElementById('equityCanvas')
+    const toastEl = document.getElementById('toast')
+
+    let currentBars = DATASETS.trend
+    let currentResult = null
+    let currentMarkers = []
+
+    function showToast(msg) {
+      toastEl.textContent = msg
+      toastEl.classList.add('show')
+      setTimeout(() => toastEl.classList.remove('show'), 2200)
+    }
+
+    function fmtPct(v) {
+      const n = Number(v) || 0
+      return `${n > 0 ? '+' : ''}${n.toFixed(2)}%`
+    }
+
+    function fmtMoney(v) {
+      const n = Number(v) || 0
+      return `${n > 0 ? '+' : ''}${n.toLocaleString('zh-CN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+    }
+
+    function renderKpis(summary) {
+      const items = [
+        { label: '策略总收益率', val: fmtPct(summary.totalReturnPct), cls: summary.totalReturnPct >= 0 ? 'pos' : 'neg' },
+        { label: '超额收益 (vs 持有)', val: fmtPct(summary.excessVsBuyHoldPct), cls: summary.excessVsBuyHoldPct >= 0 ? 'pos' : 'neg' },
+        { label: '最大回撤', val: `${Number(summary.maxDrawdownPct || 0).toFixed(2)}%`, cls: 'neg' },
+        { label: '胜率', val: `${Number(summary.winRatePct || 0).toFixed(1)}%`, cls: 'neutral' },
+        { label: '盈亏比 (PF)', val: summary.profitFactor == null ? '--' : Number(summary.profitFactor).toFixed(2), cls: 'neutral' },
+        { label: '期末总权益', val: Number(summary.finalEquity || 0).toLocaleString('zh-CN', { maximumFractionDigits: 0 }), cls: 'neutral' },
+      ]
+      kpiGrid.innerHTML = items.map((it) => `
+        <div class="kpi">
+          <div class="kpi-label">${it.label}</div>
+          <div class="kpi-value ${it.cls}">${it.val}</div>
+        </div>
+      `).join('')
+    }
+
+    function renderTrades(trades) {
+      tradeCountInfo.textContent = `共 ${trades.length} 笔已平仓交易`
+      if (!trades.length) {
+        tradesBody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:18px;">当前参数在样本区间内未触发平仓交易</td></tr>'
+        return
+      }
+      tradesBody.innerHTML = trades.map((t) => {
+        const cls = t.pnl >= 0 ? 'pos' : 'neg'
+        return `
+          <tr>
+            <td>${t.tradeNo}</td>
+            <td>${t.entryDate}</td>
+            <td>${t.entryPrice.toFixed(2)}</td>
+            <td>${t.exitDate}</td>
+            <td>${t.exitPrice.toFixed(2)}</td>
+            <td class="${cls}">${fmtMoney(t.pnl)}</td>
+            <td class="${cls}">${fmtPct(t.returnPct)}</td>
+            <td>${t.exitReason}</td>
+          </tr>
+        `
+      }).join('')
+    }
+
+    function setupHiDpiCanvas(canvas, cssHeight) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const width = canvas.parentElement.clientWidth || 720
+      canvas.width = Math.round(width * dpr)
+      canvas.height = Math.round(cssHeight * dpr)
+      canvas.style.height = `${cssHeight}px`
+      const ctx = canvas.getContext('2d')
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      return { ctx, width, height: cssHeight }
+    }
+
+    function drawKlineChart(bars, markers, hoverIdx = -1) {
+      const { ctx, width, height } = setupHiDpiCanvas(klineCanvas, 320)
+      ctx.fillStyle = '#070b12'
+      ctx.fillRect(0, 0, width, height)
+      if (!bars.length) return
+
+      const pad = { top: 20, right: 62, bottom: 26, left: 12 }
+      const plotW = width - pad.left - pad.right
+      const plotH = height - pad.top - pad.bottom
+
+      let minP = Infinity
+      let maxP = -Infinity
+      for (const b of bars) {
+        if (b.low < minP) minP = b.low
+        if (b.high > maxP) maxP = b.high
+      }
+      const span = Math.max(0.01, maxP - minP)
+      minP -= span * 0.08
+      maxP += span * 0.08
+
+      const xOf = (i) => pad.left + ((i + 0.5) / bars.length) * plotW
+      const yOf = (p) => pad.top + ((maxP - p) / (maxP - minP)) * plotH
+
+      // Horizontal grid & Y labels
+      ctx.strokeStyle = 'rgba(148,163,184,0.12)'
+      ctx.fillStyle = '#94a3b8'
+      ctx.font = '11px ui-monospace, monospace'
+      ctx.textAlign = 'left'
+      for (let k = 0; k <= 4; k++) {
+        const p = minP + ((maxP - minP) * k) / 4
+        const y = yOf(p)
+        ctx.beginPath()
+        ctx.moveTo(pad.left, y)
+        ctx.lineTo(width - pad.right, y)
+        ctx.stroke()
+        ctx.fillText(p.toFixed(2), width - pad.right + 6, y + 4)
+      }
+
+      // Trade holding boxes (shaded profit/loss spans)
+      const candleW = Math.max(1.5, Math.min(7, (plotW / bars.length) * 0.68))
+      for (const m of markers) {
+        if (m.type !== 'box') continue
+        const x1 = xOf(m.entryIdx) - candleW * 0.6
+        const x2 = xOf(m.exitIdx) + candleW * 0.6
+        const isProfit = Number(m.pnl) >= 0
+        ctx.fillStyle = isProfit ? 'rgba(239, 68, 68, 0.08)' : 'rgba(16, 185, 129, 0.08)'
+        ctx.fillRect(x1, pad.top, Math.max(4, x2 - x1), plotH)
+        ctx.strokeStyle = isProfit ? 'rgba(239, 68, 68, 0.35)' : 'rgba(16, 185, 129, 0.35)'
+        ctx.lineWidth = 1
+        ctx.strokeRect(x1, pad.top, Math.max(4, x2 - x1), plotH)
+      }
+
+      // Candlesticks
+      for (let i = 0; i < bars.length; i++) {
+        const b = bars[i]
+        const x = xOf(i)
+        const up = b.close >= b.open
+        const color = up ? '#ef4444' : '#10b981'
+        ctx.strokeStyle = color
+        ctx.fillStyle = color
+        ctx.beginPath()
+        ctx.moveTo(x, yOf(b.high))
+        ctx.lineTo(x, yOf(b.low))
+        ctx.stroke()
+
+        const yTop = yOf(Math.max(b.open, b.close))
+        const yBot = yOf(Math.min(b.open, b.close))
+        const bodyH = Math.max(1.2, yBot - yTop)
+        ctx.fillRect(x - candleW / 2, yTop, candleW, bodyH)
+      }
+
+      // Buy / Sell markers
+      for (const m of markers) {
+        if (m.type !== 'buy' && m.type !== 'sell') continue
+        const idx = m.idx
+        if (!Number.isInteger(idx) || idx < 0 || idx >= bars.length) continue
+        const b = bars[idx]
+        const x = xOf(idx)
+        const isBuy = m.type === 'buy'
+        const y = isBuy ? Math.min(height - pad.bottom - 10, yOf(b.low) + 14) : Math.max(pad.top + 12, yOf(b.high) - 14)
+        ctx.fillStyle = isBuy ? '#ef4444' : '#10b981'
+        ctx.beginPath()
+        ctx.arc(x, y, 7.5, 0, Math.PI * 2)
+        ctx.fill()
+        ctx.fillStyle = '#ffffff'
+        ctx.font = 'bold 9.5px ui-monospace, monospace'
+        ctx.textAlign = 'center'
+        ctx.fillText(isBuy ? 'B' : 'S', x, y + 3.5)
+      }
+
+      // X-axis dates
+      ctx.fillStyle = '#94a3b8'
+      ctx.font = '11px ui-monospace, monospace'
+      ctx.textAlign = 'center'
+      const step = Math.max(1, Math.floor(bars.length / 5))
+      for (let i = 0; i < bars.length; i += step) {
+        ctx.fillText(bars[i].date, xOf(i), height - 8)
+      }
+
+      // Hover crosshair
+      if (hoverIdx >= 0 && hoverIdx < bars.length) {
+        const x = xOf(hoverIdx)
+        ctx.strokeStyle = 'rgba(148,163,184,0.45)'
+        ctx.setLineDash([4, 4])
+        ctx.beginPath()
+        ctx.moveTo(x, pad.top)
+        ctx.lineTo(x, height - pad.bottom)
+        ctx.stroke()
+        ctx.setLineDash([])
+      }
+    }
+
+    function drawEquityChart(equity, buyHold) {
+      const { ctx, width, height } = setupHiDpiCanvas(equityCanvas, 190)
+      ctx.fillStyle = '#070b12'
+      ctx.fillRect(0, 0, width, height)
+      if (!equity || !equity.length) return
+
+      const pad = { top: 16, right: 72, bottom: 24, left: 12 }
+      const plotW = width - pad.left - pad.right
+      const plotH = height - pad.top - pad.bottom
+
+      const eqVals = equity.map((p) => Number(p?.equity ?? p))
+      const bhVals = (buyHold || []).map((p) => Number(p?.equity ?? p?.value ?? p))
+      const all = [...eqVals, ...bhVals].filter(Number.isFinite)
+      let minV = Math.min(...all)
+      let maxV = Math.max(...all)
+      const span = Math.max(1, maxV - minV)
+      minV -= span * 0.08
+      maxV += span * 0.08
+
+      const xOf = (i) => pad.left + (i / Math.max(1, eqVals.length - 1)) * plotW
+      const yOf = (v) => pad.top + ((maxV - v) / (maxV - minV)) * plotH
+
+      ctx.strokeStyle = 'rgba(148,163,184,0.12)'
+      ctx.fillStyle = '#94a3b8'
+      ctx.font = '11px ui-monospace, monospace'
+      ctx.textAlign = 'left'
+      for (let k = 0; k <= 3; k++) {
+        const v = minV + ((maxV - minV) * k) / 3
+        const y = yOf(v)
+        ctx.beginPath()
+        ctx.moveTo(pad.left, y)
+        ctx.lineTo(width - pad.right, y)
+        ctx.stroke()
+        ctx.fillText(`${(v / 10000).toFixed(1)}万`, width - pad.right + 6, y + 4)
+      }
+
+      const drawLine = (vals, color, dashed = false) => {
+        if (!vals.length) return
+        ctx.strokeStyle = color
+        ctx.lineWidth = dashed ? 1.5 : 2.2
+        if (dashed) ctx.setLineDash([4, 3])
+        ctx.beginPath()
+        vals.forEach((v, i) => {
+          const x = xOf(i)
+          const y = yOf(v)
+          if (i === 0) ctx.moveTo(x, y)
+          else ctx.lineTo(x, y)
+        })
+        ctx.stroke()
+        ctx.setLineDash([])
+      }
+
+      drawLine(bhVals, '#64748b', true)
+      drawLine(eqVals, '#f59e0b', false)
+
+      ctx.fillStyle = '#94a3b8'
+      ctx.textAlign = 'center'
+      const step = Math.max(1, Math.floor(equity.length / 5))
+      for (let i = 0; i < equity.length; i += step) {
+        if (equity[i]?.date) ctx.fillText(equity[i].date, xOf(i), height - 6)
+      }
+    }
+
+    function executeBacktest() {
+      errorBox.style.display = 'none'
+      const t0 = performance.now()
+      try {
+        const source = editorEl.value
+        const compiledAst = compilePineStrategy(source)
+        const res = runPineStrategyBacktest({ bars: currentBars, compiledAst })
+        const markers = buildPineTradeMarkers(
+          res.trades,
+          currentBars.map((b) => b.date),
+          res.summary.openPosition,
+        )
+        currentResult = res
+        currentMarkers = markers
+        const dt = (performance.now() - t0).toFixed(1)
+        metaInfo.textContent = `编译+回测完成 (${dt} ms · ${res.range.bars} 根日线)`
+        strategyHeading.textContent = `回测绩效 · ${res.title}`
+        equityRangeInfo.textContent = `${res.range.start} ~ ${res.range.end}`
+        renderKpis(res.summary)
+        renderTrades(res.trades)
+        drawKlineChart(currentBars, currentMarkers)
+        drawEquityChart(res.equity, res.buyHold)
+      } catch (err) {
+        errorBox.textContent = err?.message || String(err)
+        errorBox.style.display = 'block'
+        metaInfo.textContent = '语法或执行出错'
+      }
+    }
+
+    presetSelect.addEventListener('change', () => {
+      editorEl.value = PRESETS[presetSelect.value] || PRESETS.ma
+      executeBacktest()
+    })
+    datasetSelect.addEventListener('change', () => {
+      currentBars = DATASETS[datasetSelect.value] || DATASETS.trend
+      executeBacktest()
+    })
+    document.getElementById('runBtn').addEventListener('click', executeBacktest)
+    editorEl.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault()
+        executeBacktest()
+      }
+    })
+    document.getElementById('copyPromptBtn').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(PINE_AI_PROMPT_TEMPLATE)
+        showToast('已复制 AI 写策略提示词模板，直接发给大模型即可生成可运行代码')
+      } catch {
+        showToast('复制失败，请检查浏览器剪贴板权限')
+      }
+    })
+
+    klineCanvas.addEventListener('mousemove', (e) => {
+      if (!currentBars.length) return
+      const rect = klineCanvas.getBoundingClientRect()
+      const padLeft = 12
+      const padRight = 62
+      const plotW = Math.max(1, rect.width - padLeft - padRight)
+      const relX = e.clientX - rect.left - padLeft
+      const idx = Math.max(0, Math.min(currentBars.length - 1, Math.floor((relX / plotW) * currentBars.length)))
+      const b = currentBars[idx]
+      hoverBarInfo.textContent = `${b.date}  开:${b.open.toFixed(2)}  高:${b.high.toFixed(2)}  低:${b.low.toFixed(2)}  收:${b.close.toFixed(2)}`
+      drawKlineChart(currentBars, currentMarkers, idx)
+    })
+    klineCanvas.addEventListener('mouseleave', () => {
+      hoverBarInfo.textContent = '悬停图面查看单日 OHLC'
+      drawKlineChart(currentBars, currentMarkers, -1)
+    })
+    window.addEventListener('resize', () => {
+      if (currentResult) {
+        drawKlineChart(currentBars, currentMarkers)
+        drawEquityChart(currentResult.equity, currentResult.buyHold)
+      }
+    })
+
+    editorEl.value = PRESETS.ma
+    executeBacktest()
+  </script>
+</body>
+</html>
