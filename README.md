@@ -8,11 +8,11 @@
   <img alt="开盘见 · KaiPanJian" src="https://raw.githubusercontent.com/kaipanjian/.github/main/assets/logo-horizontal-black.png" width="220">
 </picture>
 
-# `pine-script-js`
+# `pine-script-js` · 免费开源 TradingView Pine Script v6 策略回测引擎 & 在线演练场
 
-**零依赖、纯 JavaScript 的 TradingView Pine Script v6 策略编译器与因果回测引擎（Browser & Node.js）**
+**纯 JavaScript 零依赖 · 浏览器免登录直接运行 · 支持 A 股 / 美股 / 加密货币 K 线本地因果回测、买卖点标注、净值曲线与 AI 生成策略代码**
 
-*A zero-dependency, pure JavaScript Pine Script v6 compiler & causal backtest engine that runs natively in the browser and Node.js.*
+*Free open-source TradingView Pine Script v6 strategy compiler, causal backtesting engine, and interactive online playground in pure zero-dependency JavaScript (Browser & Node.js).*
 
 <br/>
 
