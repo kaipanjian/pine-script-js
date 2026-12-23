@@ -21,6 +21,17 @@
 [![Pine Script v6](https://img.shields.io/badge/Pine_Script-v6_Subset-2563EB?style=flat-square)](#-支持的-pine-script-v6-语法与指标)
 [![Live Playground](https://img.shields.io/badge/Live_Demo-GitHub_Pages-EA580C?style=flat-square)](https://kaipanjian.github.io/pine-script-js/)
 [![Built by KaiPanJian](https://img.shields.io/badge/Built_by-%E5%BC%80%E7%9B%98%E8%A7%81-111827?style=flat-square)](https://kaipanjian.cn)
+[![微信交流群](https://img.shields.io/badge/%E5%BE%AE%E4%BF%A1%E4%BA%A4%E6%B5%81%E7%BE%A4-%E5%BC%80%E7%9B%98%E8%A7%81%E9%87%8F%E5%8C%96-07C160?style=flat-square&logo=wechat&logoColor=white)](#交流群与赞助支持)
+[![赞赏支持](https://img.shields.io/badge/%E8%B5%9E%E8%B5%8F%E6%94%AF%E6%8C%81-Sponsor-F59E0B?style=flat-square)](#交流群与赞助支持)
+
+<br/>
+<br/>
+
+<a href="https://kaipanjian.github.io/pine-script-js/">
+  <img src="https://raw.githubusercontent.com/kaipanjian/.github/main/assets/pine-playground-demo.png" alt="pine-script-js 在线交互式回测演练场" width="840" />
+</a>
+
+<sub>👆 <b>点击上方截图立即进入免登录在线演练场</b>（支持在线改 Pine v6 代码、3ms 秒级回测、实时查看 K 线买卖点与净值对比曲线）</sub>
 
 </div>
 
@@ -101,11 +112,35 @@ const markers = buildPineTradeMarkers(
 
 ---
 
+## 交流群与赞助支持
+
+欢迎扫码加入 **开盘见量化交流群** 分享你的 Pine Script 策略、反馈缺失函数或交流 A 股量化回测经验。如果本项目对你有帮助，欢迎点个 **Star ⭐** 或扫码请作者喝杯咖啡 ☕，助力我们持续开源更多引擎！
+
+<div align="center">
+
+| 💬 微信交流群 · 开盘见量化交流群 | 💚 微信赞赏支持 | 💙 支付宝赞赏支持 |
+| :---: | :---: | :---: |
+| <img src="https://raw.githubusercontent.com/kaipanjian/.github/main/assets/wechat-group.png" alt="开盘见量化交流群二维码" width="210" /> | <img src="https://raw.githubusercontent.com/kaipanjian/.github/main/assets/sponsor-wechat.jpg" alt="微信赞赏支持" width="210" /> | <img src="https://raw.githubusercontent.com/kaipanjian/.github/main/assets/sponsor-alipay.jpg" alt="支付宝赞赏支持" width="210" /> |
+| 扫码进群交流 Pine 策略与量化回测<br/><sub>若群码过期，请提 Issue 或访问 [kaipanjian.cn](https://kaipanjian.cn)</sub> | 微信扫码请作者喝杯咖啡 ☕<br/><sub>支持持续维护与更多开源发布</sub> | 支付宝扫码请作者喝杯咖啡 ☕<br/><sub>支持持续维护与更多开源发布</sub> |
+
+</div>
+
+---
+
 ## Built by 开盘见 · KaiPanJian
 
 `pine-script-js` 提供的是通用、离线的 Pine Script v6 编译与本地回测引擎，**不含**全市场历史复权行情与实时盘中扫描。
 
 如果你想直接在全 A 股真实历史与实时行情上用 AI 生成策略、一键回测并联动主线热力与资金流盯盘，欢迎体验 **[开盘见 (https://kaipanjian.cn)](https://kaipanjian.cn)**：
+
+<div align="center">
+  <a href="https://kaipanjian.cn">
+    <img src="https://raw.githubusercontent.com/kaipanjian/.github/main/assets/kaipanjian-dashboard.png" alt="开盘见看盘工作台实景" width="430" />
+  </a>
+  <a href="https://kaipanjian.cn">
+    <img src="https://raw.githubusercontent.com/kaipanjian/.github/main/assets/kaipanjian-heatmap.png" alt="开盘见主线雷达实景" width="430" />
+  </a>
+</div>
 
 - **AI 策略回测 & 策略实验室**：一句话生成 Pine 策略，在全 A 股标的 K 线上秒级回测、直观渲染买卖点
 - **看盘工作台 & 主线热力**：指数、资金、情绪、连板梯队与主线扩散同屏对照
